@@ -602,7 +602,8 @@ async def check(ha: HA, args: argparse.Namespace) -> None:
         await steps.run(
             "no token in the environment",
             lambda: steps.ask_command(
-                'env | grep -c -i -E "supervisor_token|hassio_token"',
+                # The path of the token file is there on purpose; the token is not.
+                'env | grep -c -E "^(SUPERVISOR|HASSIO)_TOKEN="',
                 "the number that it prints",
                 "0",
             ),
