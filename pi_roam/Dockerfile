@@ -7,7 +7,8 @@ RUN apt-get update \
 
 # What npm installs: a registry version, or the URLs of tarballs. List every changed package.
 # npm takes the listed ones instead of the registry's, if their versions match.
-ARG PI_ROAM_PACKAGES="@earendil-works/pi-roam@1.12.0"
+# This build is 1.12.0 with path prefix support, from the base-path branch of balloobbot/pi. Ingress needs it.
+ARG PI_ROAM_PACKAGES="https://github.com/balloobbot/home-assistant-app-pi-roam/releases/download/roam-1.12.0-base-path-2b966aaa5/pi-roam-1.12.0-base-path-2b966aaa5.tgz"
 RUN mkdir /opt/pi-roam \
     && cd /opt/pi-roam \
     && npm init --yes > /dev/null \
