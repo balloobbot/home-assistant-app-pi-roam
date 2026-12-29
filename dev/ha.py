@@ -11,6 +11,7 @@ from datetime import datetime
 import hashlib
 import html
 import json
+import os
 from pathlib import Path
 import sys
 from typing import Any
@@ -273,12 +274,14 @@ async def uninstall(ha: HA, args: argparse.Namespace) -> None:
 def parse(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse the command line."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--url", default="http://homeassistant-office.local:8123")
     parser.add_argument(
-        "--token-file",
+        "--access",
         type=Path,
-        default=Path.home() / ".config/homeassistant-office/token",
+        default=os.environ.get("HA_ACCESS"),
+        required="HA_ACCESS" not in os.environ,
+        help="JSON file with `url` and `token` (default: $HA_ACCESS)",
     )
+    parser.add_argument("--url", help="use this address, not the one in the file")
     parser.add_argument("--branch", default="initial", help="branch of the repository")
     parser.add_argument(
         "--insecure", action="store_true", help="accept any HTTPS certificate"
@@ -305,8 +308,8 @@ def parse(argv: list[str] | None = None) -> argparse.Namespace:
 
 async def main(args: argparse.Namespace) -> None:
     """Run the command."""
-    token = args.token_file.read_text().strip()
-    async with HA(args.url, token, args.insecure) as ha:
+    access = json.loads(Path(args.access).read_text())
+    async with HA(args.url or access["url"], access["token"], args.insecure) as ha:
         await args.run(ha, args)
 
 

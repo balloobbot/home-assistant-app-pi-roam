@@ -34,7 +34,7 @@ The Supervisor passes no build arguments of its own to choose the contents. To c
 
 For tarballs, list Roam's tarball and one for each other changed `@earendil-works` package. Keep the versions that Roam asks for. With another version, npm installs the package from the registry next to yours. Give changed tarballs a new URL, or the build uses the old ones from its cache.
 
-`dev/ha.py` tests the app on a real system through the HTTP API. It needs [uv](https://docs.astral.sh/uv/) and a long-lived access token of an admin in `~/.config/homeassistant-office/token`.
+`dev/ha.py` tests the app on a real system through the HTTP API. It needs [uv](https://docs.astral.sh/uv/) and a JSON file with the `url` of the system and a long-lived access `token` of an admin. Name the file with `--access` or in `HA_ACCESS`.
 
 ```shell
 dev/ha.py info        # versions, architecture, free disk and memory; changes nothing
@@ -45,4 +45,4 @@ dev/ha.py uninstall   # remove the app, its data and the repository
 dev/test_ha.py        # test the tool against a fake Home Assistant
 ```
 
-`--url`, `--token-file` and `--branch` come before the command. For HTTPS, give an `https://` URL, and `--insecure` for a self-signed certificate. If the browser is missing, run `uv run --with 'playwright==1.66.*' playwright install chromium-headless-shell`.
+`--access`, `--url` and `--branch` come before the command. `--url` replaces the address in the file. For HTTPS, give an `https://` URL, and `--insecure` for a self-signed certificate. If the browser is missing, run `uv run --with 'playwright==1.66.*' playwright install chromium-headless-shell`.

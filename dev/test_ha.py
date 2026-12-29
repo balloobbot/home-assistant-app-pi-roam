@@ -118,12 +118,12 @@ def fake() -> Fake:
 
 @pytest.fixture
 async def run(fake: Fake, tmp_path: Path):
-    token = tmp_path / "token"
-    token.write_text(f"{TOKEN}\n")
+    access = tmp_path / "access.json"
     async with TestServer(fake.app) as server:
+        access.write_text(json.dumps({"url": str(server.make_url("/")), "token": TOKEN}))
 
         async def run(*argv: str) -> None:
-            args = ["--url", str(server.make_url("/")), "--token-file", str(token)]
+            args = ["--access", str(access)]
             await ha.main(ha.parse([*args, *argv]))
 
         yield run
