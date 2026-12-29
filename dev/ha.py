@@ -189,7 +189,11 @@ async def open_app(ha: HA, args: argparse.Namespace) -> None:
     sockets: list[str] = []
 
     async with async_playwright() as playwright:
-        browser = await playwright.chromium.launch()
+        # The outer page is a made-up answer, so Chromium sees it as public and blocks its
+        # requests to a local address.
+        browser = await playwright.chromium.launch(
+            args=["--disable-features=LocalNetworkAccessChecks"]
+        )
         context = await browser.new_context(ignore_https_errors=args.insecure)
         await context.add_cookies(
             [
