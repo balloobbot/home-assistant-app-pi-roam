@@ -40,9 +40,12 @@ For tarballs, list Roam's tarball and one for each other changed `@earendil-work
 dev/ha.py info        # versions, architecture, free disk and memory; changes nothing
 dev/ha.py install     # add this repository, install or rebuild the app, start it, print its log
 dev/ha.py open        # open the app in a headless browser; save a screenshot, the console and failed requests
+dev/ha.py check       # use the app with a real model and restart it; print PASS or FAIL for each step
 dev/ha.py logs
 dev/ha.py uninstall   # remove the app, its data and the repository
 dev/test_ha.py        # test the tool against a fake Home Assistant
 ```
+
+`check` needs a model behind an OpenAI compatible endpoint: `--model-url`, `--model-id` and `--model-key-file`. Add `--model-reasoning` if the model can reason. The command adds the provider on Pi Roam's page if no provider has the host of that address, and leaves it there. It sends five prompts, only to that model, and they only read. It restarts Pi Roam and the app, so running sessions pause. A failed step gives exit code 1. The screenshots can show the location of the system.
 
 `--access`, `--url` and `--branch` come before the command. `--url` replaces the address in the file. For HTTPS, give an `https://` URL, and `--insecure` for a self-signed certificate. If the browser is missing, run `uv run --with 'playwright==1.66.*' playwright install chromium-headless-shell`.

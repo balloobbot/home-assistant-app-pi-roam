@@ -8,6 +8,7 @@
 import json
 from pathlib import Path
 import sys
+from types import SimpleNamespace
 
 from aiohttp import web
 from aiohttp.test_utils import TestServer
@@ -189,9 +190,85 @@ async def test_open(run, tmp_path) -> None:
     result = json.loads((out / "result.json").read_text())
     assert result["title"] == "Pi"
     assert result["text"] == "hello"
+    assert "/TOKEN/" in result["frame"]
     assert "log: hi" in (out / "console.log").read_text()
     assert "404 GET" in (out / "failed.log").read_text()
     assert (out / "screenshot.png").stat().st_size > 0
+
+
+def test_check_needs_a_model() -> None:
+    options = ["--access", "a", "check", "--model-url", "http://m/v1", "--model-id", "m"]
+    with pytest.raises(SystemExit):
+        ha.parse(options)
+    args = ha.parse([*options, "--model-key-file", "key"])
+    assert args.run is ha.check
+    assert args.model_key_file == Path("key")
+    assert not args.model_reasoning
+
+
+@pytest.mark.parametrize(
+    ("answer", "matches"),
+    [
+        ("above_horizon, 2026-12-30T07:50:58.142978+00:00", True),
+        ("The sun is above horizon. Next rising: 2026-12-30T07:50:58+00:00", True),
+        ("below_horizon, 2026-12-30T07:50:58.142978+00:00", False),
+        ("above_horizon, 2026-12-31T07:50:58.142978+00:00", False),
+        ("What is the state of sun.sun?", False),
+    ],
+)
+def test_sun_matches(answer, matches) -> None:
+    rising = "2026-12-30T07:50:58.142978+00:00"
+    sun = {"state": "above_horizon", "attributes": {"next_rising": rising}}
+    assert ha.sun_matches(answer, sun) is matches
+
+
+@pytest.mark.parametrize(
+    ("answer", "ran", "error"),
+    [
+        ("It prints 0.", "Ran env | wc", None),
+        ("0", "", "no run of the command"),
+        ("10", "Ran env | wc", "expected 0"),
+        ("1.0", "Ran env | wc", "expected 0"),
+    ],
+)
+async def test_ask_command(answer, ran, error) -> None:
+    check = ha.Check.__new__(ha.Check)
+
+    async def ask(prompt: str) -> tuple[str, str]:
+        return answer, ran
+
+    check.ask = ask
+    step = check.ask_command("env | wc", "the number", "0")
+    if error is None:
+        assert "expected 0" in await step
+    else:
+        with pytest.raises(ha.HAError, match=error):
+            await step
+
+
+def test_problems() -> None:
+    base = f"http://ha{INGRESS}"
+    ingress = ha.Ingress(SimpleNamespace(url="http://ha/app-frame-test"), base)
+    ingress.requests = ["http://ha/app-frame-test", base, f"{base}a.js"]
+    ingress.sockets = [f"open ws://ha{INGRESS}chord", f"close ws://ha{INGRESS}chord"]
+    ingress.failed = [f"net::ERR_ABORTED GET {base}a.js"]
+    ingress.loaded = {f"{base}a.js": 1}
+    ingress.console = ["log: hi"]
+    assert ingress.problems() == []
+
+    # The address loaded before the abort, not after it.
+    ingress.loaded = {f"{base}a.js": 0}
+    ingress.failed.append(f"404 GET {base}b.js")
+    ingress.requests.append("http://ha/c.js")
+    ingress.sockets.append("open ws://ha/chord")
+    ingress.console.append("error: no")
+    assert ingress.problems() == [
+        "error: no",
+        f"net::ERR_ABORTED GET {base}a.js",
+        f"404 GET {base}b.js",
+        "outside ingress: http://ha/c.js",
+        "outside ingress: ws://ha/chord",
+    ]
 
 
 async def test_uninstall(run, fake) -> None:
