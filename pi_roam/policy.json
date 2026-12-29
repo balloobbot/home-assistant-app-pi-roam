@@ -1,0 +1,15 @@
+{
+	"plugins": {
+		"sources": ["/opt/pi-roam-home-assistant"]
+	},
+	"kinds": {
+		"pi.sessions.defaults": {
+			"value": {
+				"location": {
+					"kind": "folder",
+					"location": { "machine": { "thing": "pi.environments.this-device" }, "folder": "/homeassistant" }
+				}
+			}
+		}
+	}
+}

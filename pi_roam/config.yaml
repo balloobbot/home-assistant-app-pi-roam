@@ -1,0 +1,30 @@
+name: Pi Roam
+version: 0.1.0
+slug: pi_roam
+description: Coding agents that work on your Home Assistant. Experimental, for admins only.
+url: https://github.com/balloobbot/home-assistant-app-pi-roam
+arch:
+  - aarch64
+  - amd64
+stage: experimental
+# The image brings its own init, tini.
+init: false
+ingress: true
+ingress_port: 8099
+ingress_stream: true
+panel_admin: true
+panel_icon: mdi:pi
+homeassistant_api: true
+map:
+  - type: homeassistant_config
+    read_only: false
+  - type: app_config
+    read_only: false
+  - type: share
+    read_only: false
+# Roam keeps SQLite databases with a write-ahead log. A copy of a running one can be broken.
+backup: cold
+backup_exclude:
+  - "*_pi_roam/home/.cache"
+  - "*_pi_roam/home/.npm"
+  - "*_pi_roam/home/.local/state"
