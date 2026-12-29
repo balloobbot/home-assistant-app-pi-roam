@@ -8,7 +8,7 @@ This app is an experiment, and it is for admins only.
 
 - **There is no sandbox.** Agents run commands as root in the app's container.
 - Agents can read and change your Home Assistant configuration folder and the share folder.
-- Agents have the Supervisor token. With it they can call the Home Assistant API and control your devices.
+- Agents can call the Home Assistant API and control your devices. The app keeps the Supervisor token out of their environment, so a model does not print it by accident. An agent that looks for the token can still read it.
 - What you and the agents write goes to the model provider that you choose.
 
 Make a backup before you let an agent work.
