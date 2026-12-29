@@ -138,7 +138,8 @@ async def test_info(run, fake, capsys) -> None:
 
 
 async def test_wrong_token(run, tmp_path) -> None:
-    (tmp_path / "token").write_text("bad")
+    access = tmp_path / "access.json"
+    access.write_text(json.dumps(json.loads(access.read_text()) | {"token": "bad"}))
     with pytest.raises(ha.HAError, match="refused the token"):
         await run("info")
 
