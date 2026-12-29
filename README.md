@@ -21,7 +21,8 @@ Build and run the image without Home Assistant:
 
 ```shell
 podman build -t pi-roam-app pi_roam
-podman run --rm -e SUPERVISOR_TOKEN=fake -v ./data:/data -v ./config:/config -v ./homeassistant:/homeassistant pi-roam-app
+mkdir -p dev/out/{data,config,homeassistant}
+podman run --rm -e SUPERVISOR_TOKEN=fake -v ./dev/out/data:/data -v ./dev/out/config:/config -v ./dev/out/homeassistant:/homeassistant pi-roam-app
 ```
 
 The Supervisor passes no build arguments of its own to choose the contents. To change them, edit the `ARG` defaults in the [Dockerfile](pi_roam/Dockerfile):
